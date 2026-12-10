@@ -7,10 +7,6 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --type-school-name: 600 14px/17px var(--font-ui);        /* название из schools_search, fit-font по первой строке */
-  --type-button-large: 700 16px/20px var(--font-ui);        /* CTA онбординга 61 pt („НАЙТИ ДРУЗЕЙ“, turn on.png): вес 700 – как у CTA, кегль по эталону, трекинг --tracking-button */
-  --type-onboarding-title: 800 30px/36px var(--font-ui);    /* „отлично!“ на экране онбординга, трекинг −0.04em – fit-font по turn on.png */
-  --button-height-large: 61px;                 /* CTA онбординга: 364×60.7 pt на turn on.png; скругление – r20, как у основной (пилюля – слишком круглая) */
   /* ── Фон и поверхности ─────────────────────────────────────────────── */
   --color-bg: #000000;                         /* фон всех тёмных экранов */
   --color-surface: #1a1a1a;                    /* плитки „добавить с помощью“, кнопка „написать“, счётчик папки */
@@ -25,6 +21,7 @@
   --color-banner-border: #242424;
   --color-button-pressed: #ececec;             /* белая кнопка под пальцем (Buttons/Button-6.png) */
   --color-glass-button: rgba(0, 0, 0, 0.25);   /* кнопки 40×40 поверх свечения профиля (SquareBtn40.png) */
+  --color-glass-button-map: rgba(0, 0, 0, 0.4); /* квадраты 46 поверх светлой карты: настройки, закрыть, где я (people-around/around-icons/SquareButton.svg) */
   --color-market-border: rgba(255, 255, 255, 0.25);
   --gradient-chip-light: linear-gradient(180deg, #ffffff 0%, #d5d5d5 100%);   /* плашка ника */
   --gradient-share-button: linear-gradient(180deg, #646464 0%, #030303 100%); /* profile/Icon.png */
@@ -35,6 +32,7 @@
   /* Шторка (main-design-system.md 1.6, 4.6): подложка затемняет и чуть размывает экран */
   --color-scrim: rgba(0, 0, 0, 0.5);
   --blur-scrim: 3px;
+  --blur-locked: 12px;                         /* закрытый контент без подписки: фото гостя профиля в ленте */
   --color-grabber: rgba(235, 235, 245, 0.3);
 
   /* Стекло: таб-бар и поиск висят над контентом */
@@ -85,7 +83,6 @@
   --color-bubble-outgoing: #ffffff;            /* твой пузырь */
   --gradient-ambassador: linear-gradient(90deg, #ff6ac8 0%, #30e593 100%);        /* имя амбассадора */
   --color-coin-pill: #272727;
-
   /* ── Шрифты ────────────────────────────────────────────────────────── */
   --font-ui: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
@@ -98,6 +95,7 @@
   --type-header-name: 500 20px/24px var(--font-ui);         /* имя в шапке чата */
   --type-folder: 600 20px/24px var(--font-ui);              /* вкладки папок чатов */
   --type-row-title: 600 16px/20px var(--font-ui);           /* имя в строке чата */
+  --type-school-name: 600 14px/17px var(--font-ui);        /* название из schools_search, fit-font по первой строке */
   --type-friend-name: 600 15px/20px var(--font-ui);         /* имя в строке друга */
   --type-banner-title: 600 18px/22px var(--font-ui);        /* „у maxklumchuk др!“ */
   --type-card-name: italic 700 12px/14px var(--font-ui);    /* имя на карточке „возможные“ (компактная карточка – весь текст 12) */
@@ -107,6 +105,9 @@
   --type-button: 700 14.5px/20px var(--font-ui);            /* основной CTA 56 pt: вес 700 – решение дизайнера (как 700 в main-design-system.md); кегль и трекинг при 700 – fit-font по Buttons/Button.png */
   --type-button-small: 600 12px/16px var(--font-ui);        /* „ЗАЯВКИ“, трекинг +0.02em */
   --type-button-compact: 700 12px/14px var(--font-ui);      /* „ДОБАВИТЬ“ в карточке */
+  --type-button-large: 700 16px/20px var(--font-ui);        /* CTA онбординга 61 pt („НАЙТИ ДРУЗЕЙ“, turn on.png): вес 700 – как у CTA, кегль по эталону, трекинг --tracking-button */
+  --type-onboarding-title: 800 30px/36px var(--font-ui);    /* „отлично!“ на экране онбординга, трекинг −0.04em – fit-font по turn on.png */
+  --type-onboarding-text: 500 16.5px/19.5px var(--font-ui); /* подпись под ним, белый .8 – fit-font по turn on.png */
   --type-search: 600 20px/24px var(--font-ui);              /* плейсхолдер поиска */
   --type-label: 600 15px/20px var(--font-ui);               /* „маркет 50k“, город, „где учишься?“, время на карте */
   --type-username: 600 17px/22px var(--font-ui);            /* ник на светлой плашке профиля */
@@ -149,6 +150,7 @@
   --type-comment-label: 600 14px/17px var(--font-text);     /* „коммент к подарку“ */
   --type-comment: 500 17px/22px var(--font-text);           /* текст коммента и плейсхолдер */
   --type-item-price: 700 28px/34px var(--font-ui);          /* цена над кнопками на экране товара маркета */
+  --type-pack-hero: 800 40px/44px var(--font-ui);           /* «1 000» в крупной карточке лучшего пакета монет, трекинг −0.02em */
   --type-item-rub: 600 17px/22px var(--font-ui);            /* «≈ 15 000 ₽» рядом с ценой на экране товара */
   --type-item-text: 500 15px/20px var(--font-text);         /* описание предмета в шторке маркета (market/unlimited_sticker.png) */
   --type-season-title: 800 38px/40px var(--font-ui);        /* заголовок сезонного баннера маркета („хэллоуин“), трекинг −0.03em */
@@ -167,6 +169,7 @@
   --tracking-section: 0;                       /* заголовок секции */
   --tracking-caps: 0.08em;
   --tracking-button: 0.02em;                   /* КАПС в CTA 56 pt при 700 (Buttons/Button.png) */
+  --tracking-onboarding-title: -0.04em;        /* „отлично!“ (turn on.png) */
   --tracking-button-small: 0.02em;             /* КАПС в кнопках 12 pt: „ЗАЯВКИ“ */
   --tracking-pin-title: -0.02em;               /* имя над пином */
 
@@ -183,6 +186,10 @@
     0 2px 0 #fff, -0.77px 1.85px 0 #fff, -1.41px 1.41px 0 #fff, -1.85px 0.77px 0 #fff,
     -2px 0 0 #fff, -1.85px -0.77px 0 #fff, -1.41px -1.41px 0 #fff, -0.77px -1.85px 0 #fff,
     0 -2px 0 #fff, 0.77px -1.85px 0 #fff, 1.41px -1.41px 0 #fff, 1.85px -0.77px 0 #fff;
+  --outline-number-black-3: 3px 0 0 var(--color-bg), 2.77px 1.15px 0 var(--color-bg), 2.12px 2.12px 0 var(--color-bg), 1.15px 2.77px 0 var(--color-bg),
+    0 3px 0 var(--color-bg), -1.15px 2.77px 0 var(--color-bg), -2.12px 2.12px 0 var(--color-bg), -2.77px 1.15px 0 var(--color-bg),
+    -3px 0 0 var(--color-bg), -2.77px -1.15px 0 var(--color-bg), -2.12px -2.12px 0 var(--color-bg), -1.15px -2.77px 0 var(--color-bg),
+    0 -3px 0 var(--color-bg), 1.15px -2.77px 0 var(--color-bg), 2.12px -2.12px 0 var(--color-bg), 2.77px -1.15px 0 var(--color-bg);
 
   /* ── Отступы (сетка 4 pt, полушаг 2) ───────────────────────────────── */
   --space-2: 2px;
@@ -223,6 +230,7 @@
   --install-banner-height: 70px;               /* баннер „скачай blink“ в вебе (blink-design.md): 358×70, под него подобран аватар 64×70 */
   --search-height: 46px;
   --button-height: 56px;                       /* основной CTA (Buttons/Button styles.md) */
+  --button-height-large: 61px;                 /* CTA онбординга: 364×60.7 pt на turn on.png; скругление – r20, как у основной (пилюля – слишком круглая) */
   --control-44: 44px;
   --avatar-list: 46px;
   --avatar-header: 46px;
@@ -282,7 +290,6 @@
   --type-ios-notification-title: 600 15px/20px var(--font-text);
   --type-ios-notification-body: 400 15px/20px var(--font-text);
   --type-ios-notification-time: 400 13px/18px var(--font-text);
-}
 
   /* ── iOS: рабочий стол и виджеты (features/widgets) ─────────────────────
      Рабочий стол – превью, как статус-бар: значения сняты с widgets/home-screen.png.
@@ -300,3 +307,4 @@
   --type-widget-meta: 600 13px/16px var(--font-ui);      /* „2.3 км от тебя“, время и погода: роль строки погоды */
   --shadow-sticker-on-map: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));   /* 3D-стикер-кнопка на светлой карте */
   --shadow-sticker-hit: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));     /* прилетевший стикер – ближе к стеклу */
+}

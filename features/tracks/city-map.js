@@ -79,7 +79,7 @@ function prepare(data,area){
   return {index,tiles:new Map(),groundCounts,groundTiles:new Map(),orbitObjects,factor};
 }
 export function loadCity(area){
-  if(!maps.has(area))maps.set(area,fetch('art/'+area+'-vector.json').then(r=>{
+  if(!maps.has(area))maps.set(area,fetch(new URL('./art/'+area+'-vector.json',import.meta.url)).then(r=>{
     if(!r.ok)throw Error('Map unavailable: '+area);return r.json();
   }).then(data=>prepare(data,area)));
   return maps.get(area);
@@ -94,6 +94,16 @@ export function drawCity(ctx,map,view,height){
   const tiles=orbit?map.groundTiles:map.tiles;
   for(let x=Math.floor(left/tileSize);x<=Math.floor(right/tileSize);x++){
     for(let y=Math.floor(top/tileSize);y<=Math.floor(bottom/tileSize);y++){
+      // Tight street-level views can exceed 25 screen pixels per district
+      // unit. Paint visible source paths directly rather than allocating
+      // multi-megapixel bitmaps for a handful of street segments.
+      if(view.vectorGround && orbit){
+        const key=x+','+y,items=map.index.get(key)||[];
+        ctx.save();ctx.beginPath();ctx.rect(x*tileSize,y*tileSize,tileSize+.015,tileSize+.015);ctx.clip();
+        ctx.fillStyle=colours.ground;ctx.fillRect(x*tileSize,y*tileSize,tileSize+1,tileSize+1);
+        for(let i=0;i<(map.groundCounts.get(key)||0);i++)items[i](ctx);
+        ctx.restore();continue;
+      }
       const key=x+','+y,cacheKey=key+','+density;
       let tile=tiles.get(cacheKey);
       if(!tile){
@@ -146,7 +156,17 @@ function drawOrbitScenery(ctx,map,view,height){
       ctx.drawImage(map.crown,-r,-2.34*r,2*r,2.36*r);ctx.restore();
       continue;
     }
-    const ex=c*obj.height,ey=-a*obj.height;
+    let rise=obj.height;
+    if(view.streetFocus){
+      // Lower nearby roofs when their projected walls would hide the selected
+      // lane. The distance ramp avoids popping as the car passes a building.
+      const focus=view.streetFocus,[x0,y0,x1,y1]=obj.box;
+      const dx=Math.max(0,x0-focus.x,focus.x-x1),dy=Math.max(0,y0-focus.y,focus.y-y1);
+      const t=Math.min(1,Math.max(0,(Math.hypot(dx,dy)-obj.height-3)/8));
+      const cut=(1-t*t*(3-2*t))*focus.strength;
+      rise-=Math.max(0,rise-focus.lowRoof)*cut;
+    }
+    const ex=c*rise,ey=-a*rise;
     for(const ring of obj.rings){
       for(let i=2;i<ring.length;i+=2){
         const ax=ring[i-2],ay=ring[i-1],bx=ring[i],by=ring[i+1];

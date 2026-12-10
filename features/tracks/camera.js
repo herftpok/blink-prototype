@@ -223,11 +223,15 @@ export function followView(day,sample,p,height){
   return {scale,cx,cy,at(q){return {x:300+(q.x-cx)*scale,y:height*.58+(q.y-cy)*scale}}};
 }
 
+export function orbitAngle(progress){
+  return Math.PI*(progress-Math.sin(2*Math.PI*progress)*.68/(2*Math.PI));
+}
+
 // Y in the district data is already foreshortened by the map pitch.
 // Undo that projection, turn on the ground plane, then project at the same pitch.
 export function orbitView(day,sample,p,height){
   const target=sample(p),scale=districtScale[day.area];
-  const pitch=.57,angle=Math.PI*(p-Math.sin(2*Math.PI*p)*.68/(2*Math.PI));
+  const pitch=.57,angle=orbitAngle(p);
   const a=Math.cos(angle),b=pitch*Math.sin(angle),c=-Math.sin(angle)/pitch,d=a;
   const cx=target.x,cy=target.y,anchorY=height*.58;
   function at(q){

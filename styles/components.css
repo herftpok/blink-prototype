@@ -192,6 +192,12 @@
   background: transparent;
 }
 
+/* CTA онбординга: выше основной и с надписью крупнее („НАЙТИ ДРУЗЕЙ“, turn on.png); скругление – как у основной, r20 */
+.button--large {
+  height: var(--button-height-large);
+  font: var(--type-button-large);
+}
+
 /* Квадратные иконки-кнопки */
 
 .icon-button {
@@ -1208,10 +1214,4 @@
   font: var(--type-ios-notification-body);
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
-}
-
-/* CTA онбординга: выше основной и с надписью крупнее („НАЙТИ ДРУЗЕЙ“, turn on.png); скругление – как у основной, r20 */
-.button--large {
-  height: var(--button-height-large);
-  font: var(--type-button-large);
 }
