@@ -399,7 +399,7 @@
     }
     if (kind === "speed") {
       const x = { type: "speed", who: "natashka", speed: 96, time: "8.12" };
-      return `<button class="feed-tile feed-tile--speed pressable" type="button" data-go="map"><span class="feed-tile__media"><span class="feed-ride" data-ride="96" data-who="natashka" data-still></span><span class="feed-tile__num">96<span>км/ч</span></span></span><span class="feed-tile__text">${phrase(x)} ${timeTag(x)}</span></button>`;
+      return `<button class="feed-tile feed-tile--speed pressable" type="button" data-go="map"><span class="feed-tile__media"><span class="feed-ride" data-ride="96" data-who="natashka" data-loop></span><span class="feed-tile__num">96<span>км/ч</span></span></span><span class="feed-tile__text">${phrase(x)} ${timeTag(x)}</span></button>`;
     }
     if (kind === "hex") {
       const h = HEXES[2], x = { type: "hex", ...h, time: "вчера" };
@@ -437,10 +437,10 @@
   function moduleB(x) {
     switch (x.type) {
       case "request": {
-        // живое фото – ролик на чёрном; чёрный фон растворяется в карточке (lighten), как живые предметы маркета
+        // живое фото – вырезка без фона (анимированный WebP с прозрачностью, build_feed_live) на свечении темы
         const live = S.nophoto
           ? cutout(x.who, 220)
-          : `<span class="mag-request__live"><video class="mag-request__video" src="${A}/feed/polina.mp4" poster="${A}/feed/polina-poster.webp" muted loop playsinline ${motion() ? "autoplay" : ""} disablepictureinpicture aria-hidden="true"></video></span>`;
+          : `<span class="mag-request__live"><img class="mag-request__video" src="${A}/feed/${motion() ? "polina" : "polina-still"}.webp" alt=""></span>`;
         return `<article class="mag mag--request" data-post data-id="request">
           ${caps(capsTime(x))}
           <h3 class="mag__title"><span class="feed-nick">поля</span> хочет к тебе в друзья</h3>
@@ -459,7 +459,7 @@
       case "buy": {
         if (x.tail) x = { ...x, ...TAIL_B };
         const art = x.tail || x.follower
-          ? `<span class="mag-buy__clip"><video class="mag-buy__video" src="${A}/market/tails/${x.id}.mp4" poster="${A}/market/tails/${x.id}-poster.webp" muted loop playsinline ${motion() ? "autoplay" : ""} disablepictureinpicture aria-hidden="true"></video></span>`
+          ? `<span class="mag-buy__frame mag-buy__frame--map"><img class="feed-buy__map" src="${A}/market/map-tail.webp" alt=""><span class="feed-buy__rider">${rider(x)}</span></span>`
           : x.style
             ? `<span class="mag-buy__frame mag-buy__frame--map"><img class="feed-buy__map" src="${A}/map-styles/${x.style}-mid.webp" alt=""><span class="feed-snap__pin">${pin(x.who, 52, { state: "staying", minutes: 12 })}</span></span>`
             : `<span class="feed-spot feed-spot--market" aria-hidden="true"></span><img class="mag-buy__item" src="${A}/${x.art}" alt="">`;
@@ -552,7 +552,7 @@
       case "old":
         return `<section class="mag-pair mag-pair--old" data-post aria-label="раньше">
           <button class="mag-photo mag-photo--speed pressable" type="button" data-go="map">
-            <span class="feed-ride" data-ride="96" data-who="natashka" data-still data-noflame></span>
+            <span class="feed-ride" data-ride="96" data-who="natashka" data-loop data-noflame></span>
             <span class="mag-photo__num">96<span>км/ч</span></span>
             <span class="mag-photo__text">${caps("8.12")}<span class="mag-photo__title">${esc(nick("natashka"))}</span></span>
           </button>
@@ -570,7 +570,6 @@
   // сегодня – крупные блоки; прошлые дни – просмотренное, собранное в плотные сетки дня
   // (мозаика 2:1 и 1:2, обложка, тройка, пара, строки). Чекины – фото парка горького (gorky-park/photos),
   // предметы и цены – ITEMS из market-hub.js; числа скорости – как у разгонов стенда
-  const TODAY = { day: "сегодня", date: "10.12" };
   const WEEK = [
     { day: "вчера", date: "9.12", blocks: [
       { kind: "mosaic", big: { t: "ride", who: "natashka", speed: 96, time: "21:40" },
@@ -632,7 +631,7 @@
         ${size === "big" ? `<span class="mag-tile__text">${caps("чекин")}<span class="mag-tile__title">${pastPhrase(e)}</span></span>` : ""}</button>`;
     if (e.t === "ride")
       return `<button class="mag-tile mag-tile--${size} mag-tile--ride pressable" type="button" data-go="map" aria-label="${label}">
-        <span class="feed-ride" data-ride="${e.speed}" data-who="${e.who}" data-still data-noflame></span>
+        <span class="feed-ride" data-ride="${e.speed}" data-who="${e.who}" data-loop data-noflame></span>
         <span class="mag-photo__num">${e.speed}<span>км/ч</span></span>
         ${size === "big" ? `<span class="mag-tile__text"><span class="mag-tile__title">${esc(nick(e.who))}</span></span>` : ""}</button>`;
     if (e.t === "style")
@@ -682,7 +681,7 @@
       }
       case "cover-ride":
         return `<article class="mag mag-cover mag-cover--ride" data-post>
-          <button class="mag__scene pressable" type="button" data-go="map" aria-label="${esc(`${nick(b.who)} ${b.speed} км/ч, ${b.time}`)}"><span class="feed-ride" data-ride="${b.speed}" data-who="${b.who}" data-still data-noflame></span></button>
+          <button class="mag__scene pressable" type="button" data-go="map" aria-label="${esc(`${nick(b.who)} ${b.speed} км/ч, ${b.time}`)}"><span class="feed-ride" data-ride="${b.speed}" data-who="${b.who}" data-loop data-noflame></span></button>
           <span class="mag__over">${caps(b.time)}<h3 class="mag-cover__ride">${esc(nick(b.who))} ${b.speed}${NB}км/ч</h3></span>
         </article>`;
     }
@@ -690,16 +689,11 @@
   }
 
   const dayHead = (d, first = false) => `<h2 class="mag-day${first ? " mag-day--first" : ""}">${d.day}<span class="mag-day__date">${d.date}</span></h2>`;
-  const NEW_STAR = `<span class="badge-star mag__new" aria-label="новое"><i class="icon icon--badge-star" aria-hidden="true"></i></span>`;
-  const SEEN_MARK = `<div class="mag-seen-mark" role="separator" aria-label="новое закончилось">
-      <span class="badge-star mag-seen-mark__star"><i class="icon icon--badge-star" aria-hidden="true"></i><i class="icon icon--check mag-seen-mark__check" aria-hidden="true"></i></span>
-      <p class="caps-label">новое закончилось</p></div>`;
-  // звезда «новое» – первым ребёнком корня блока
-  // новое: звезда и розовый цвет в капс-подписи блока (время); у блока без подписи – звезда на углу
-  const NEW_CAPS = `<i class="icon icon--badge-star mag__new-star" role="img" aria-label="новое"></i>`;
+  const SEEN_MARK = `<p class="caps-label mag-seen-mark" role="separator">новое закончилось</p>`;
+  // новое – розовым текстом: капс-подпись блока (время), у блока без подписи – заголовок и время (класс на корне)
   const markNew = (html) => /<p class="mag__caps/.test(html)
-    ? html.replace(/<p class="mag__caps([^"]*)">/, `<p class="mag__caps$1 mag__caps--new">${NEW_CAPS}`)
-    : html.replace(/^(\s*<[^>]+>)/, `$1${NEW_STAR}`);
+    ? html.replace(/<p class="mag__caps([^"]*)">/, `<p class="mag__caps$1 mag__caps--new">`)
+    : html.replace(/class="/, 'class="mag--unread ');
 
   // порядок Б: чередование форм – сквиркл, пара, текст, сквиркл-сцена, картинка, карта, карточка, белый сквиркл
   const ORDER_B = ["meet-live", "request", "requests", "checkin", "chat", "speed", "buy", "meet", "hex", "hexes", "guests", "old"];
@@ -738,7 +732,6 @@
         if (S.fresh > 0 && !marked) { html += SEEN_MARK; marked = true; }
         html += block;
       };
-      html += dayHead(TODAY, true);
       ms.forEach((x) => {
         put(moduleB(x));
         if (x.type === "guests") html += possible();
