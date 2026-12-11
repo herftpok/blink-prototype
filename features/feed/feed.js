@@ -37,6 +37,11 @@
   // журнал пишет имена по-русски, а не ники (решение пользователя 10.12)
   const RU = { sonya: "соня", timur: "тимур", natashka: "наташка", lyova: "лёва", vasya: "вася" };
   const LONG_RU = "константин константинопольский";
+  // падежи пяти имён стенда: «в гостях у наташки», «подарила тимуру». Откуда формы в продукте – решает команда
+  const GEN = { sonya: "сони", timur: "тимура", natashka: "наташки", lyova: "лёвы", vasya: "васи" };
+  const DAT = { sonya: "соне", timur: "тимуру", natashka: "наташке", lyova: "лёве", vasya: "васе" };
+  const gen = (id) => (S.view === "b" && !(S.long && id === "lyova") ? GEN[id] : nick(id));
+  const dat = (id) => (S.view === "b" && !(S.long && id === "lyova") ? DAT[id] : nick(id));
 
   const S = {
     view: "a", fill: "full", fresh: 3, meet: 2, chat: 12, hex: "1", buy: "tail", req: 1, checkin: 3, speed: 147,
@@ -97,6 +102,15 @@
     m.push({ type: "answer", who: "timur", time: "5 ч" });
     m.push({ type: "checkin", id: "checkin", who: "natashka", n: S.checkin, time: "2 ч" });
     m.push({ type: "guests", time: "6 ч" });
+    // события журнала (раунд 9): только в виде Б. Расстояние, минуты и дни – демо-значения стенда
+    if (S.view === "b") {
+      m.push({ type: "trip", id: "trip", who: "sonya", city: "в казани", land: "kazan-tower", km: 720, time: "4 ч" });
+      m.push({ type: "bday", id: "bday", who: "natashka", time: "сегодня" });
+      m.push({ type: "visit", id: "visit", who: "timur", host: "natashka", minutes: 40, time: "3 ч" });
+      m.push({ type: "friends", id: "friends", who: ["lyova", "sonya"], time: "5 ч" });
+      m.push({ type: "gifthome", id: "gifthome", gift: { who: "sonya", to: "timur", kind: "наклейку", name: "корона", art: "gifts/crown", time: "2 ч" }, home: { who: "lyova", days: 2, minutes: 12, time: "6 ч" } });
+      m.push({ type: "vip", id: "vip", who: "vasya", time: "7 ч" });
+    }
     m.push({ type: "old", time: "вчера" });
 
     const head = S.live ? 1 : 0;
@@ -417,7 +431,13 @@
 
   // ── данные журнала ──
   // хвост в журнале – «медузы» (фигурка летит за пином, market-hub ITEMS.jelly); лента остаётся с «огнём»
-  const TAIL_B = { id: "jelly", name: "медузы", price: 30, tail: null, follower: "market-hub/clear/tails/jelly.webp" };
+  // хвост в журнале – живая вырезка из ролика упаковки (market/tails/bare-*.webp, анимированный WebP с прозрачностью):
+  // у «кристалла» фигурка целиком в кадре, без обрезанных краёв
+  const TAIL_B = { id: "crystal", name: "кристалл", price: 6, tail: null, follower: "market/tails/bare-crystal.webp" };
+  // кнопка-действие внутри блока – средняя (40, r12, как «добавить» в карточках), стоит там, где её ищут:
+  // в углу карты гекса, в карточке гостей под текстом, под чатом, под покупкой. На всю ширину – только «добавить» в заявке
+  const cta = (go, text, cls = "") => `<button class="mag-act ${cls} pressable" type="button" data-go="${go}">${text}</button>`;
+  const wantB = (x) => cta("market", x.kind === "наклейка" ? "хочу такую" : "хочу такой", "mag-act--under");
   // реплики чата школы – демонстрационные
   const CHAT = [["vasya", "кто делал домашку по химии"], ["sonya", "я, но там половина неправильно"], ["timur", "скиньте фотку расписания на завтра"],
     ["natashka", "физры не будет, физрук заболел"], ["lyova", "кто идёт после уроков в парк"], ["vasya", "я, только зарядку возьму"]];
@@ -467,7 +487,7 @@
           <button class="mag-buy__art pressable" type="button" data-go="market" data-scene aria-label="${esc(`${label(x)}, ${x.price.toLocaleString("ru-RU")} ${plural(x.price, ["блинкоин", "блинкоина", "блинкоинов"])}`)}">${art}</button>
           ${caps(capsTime(x))}
           <h3 class="mag__mid">${phrase(x)}</h3>
-          ${want(x)}
+          ${wantB(x)}
         </article>`;
       }
       case "meet": {
@@ -501,13 +521,13 @@
             ${caps("чат школы № 564")}
             <span class="mag__title">${S.chat} ${plural(S.chat, ["новое сообщение", "новых сообщения", "новых сообщений"])}</span>
             <span class="mag-chat__window"><span class="mag-chat__list">${rows}</span></span>
-          </button></article>`;
+          </button>
+          ${cta("school", "перейти в школу", "mag-act--under")}</article>`;
       }
       case "hex":
         return `<article class="mag-block mag-hex" data-post data-id="hex" data-hex>
           <div class="mag-hex__head">${avatar(x.who, "mag-hex__author")}<span class="mag-hex__text"><h3 class="mag-hex__title">${phrase(x)}</h3><span class="mag-hex__time">${capsTime(x)}</span></span></div>
-          <div class="feed-hex" data-scene>${hexHit(x)}${hexCard(x, false, true)}</div>
-          <button class="feed-want mag-hex__buy pressable" type="button" data-go="hex-shop">КУПИТЬ ГЕКСЫ</button></article>`;
+          <div class="feed-hex" data-scene>${hexHit(x)}${hexCard(x, false, true)}${cta("hex-shop", "купить гексы", "mag-act--corner")}</div></article>`;
       case "hexes":
         return `<div class="mag-block" data-post>${carousel("гексы друзей", HEXES.length, x.isNew, HEXES.map((h) => `<div class="feed-hex-tile">${hexHit(h)}${hexCard(h, true, true)}</div>`).join(""), "mag-carousel")}</div>`;
       case "answer":
@@ -539,16 +559,109 @@
         const ids = ["natashka", "vasya", "sonya"];
         const people = ids.map((id, i) => `<img class="mag-guests__person" src="${A}/people/cutout-${PEOPLE[id].n}.webp" alt="" style="--i:${i}">`).join("");
         return `<article class="mag-block mag-guests${S.vip ? " is-open" : ""}" data-post data-id="guests">
-          <button class="mag-guests__card pressable" type="button" data-go="${S.vip ? "guests" : "vip"}" aria-label="${esc(strip(phrase(x)))}">
+          <${S.vip ? `button class="mag-guests__card pressable" type="button" data-go="guests" aria-label="${esc(strip(phrase(x)))}"` : 'div class="mag-guests__card"'}>
             <span class="mag-guests__people" aria-hidden="true">${people}</span>
             <img class="mag-guests__eyes" src="${A}/stickers/eyes.webp" alt="">
             <span class="mag-guests__text">
               <span class="mag-guests__title">${phrase(x)}</span>
               <span class="mag-guests__sub">${S.vip ? "вася, наташка и соня заглядывали в профиль" : "узнай, кто заглядывал в профиль или тапал по пину на карте"}</span>
+              ${S.vip ? "" : cta("vip", "узнать кто", "mag-act--in")}
+            </span>
+          </${S.vip ? "button" : "div"}>
+        </article>`;
+      }
+      case "trip": {
+        // карточка на цвете суши карты: город – его 3D-достопримечательность с карты Blink (Blink Landmarks),
+        // справа в трети; пин друга у подножия; текст в левом верхнем углу (раунд 10)
+        const title = `${esc(nick(x.who))} ${x.city}`;
+        return `<article class="mag-block mag-trip" data-post data-id="trip">
+          <button class="mag-trip__card pressable" type="button" data-go="map" data-scene aria-label="${esc(`${title}, ${x.km} км от дома`)}">
+            <img class="mag-trip__land" src="${A}/landmarks/${x.land}.webp" alt="">
+            <span class="mag-trip__pin">${pin(x.who, 52, { state: "staying" })}</span>
+            <span class="mag-trip__text">
+              ${caps(capsTime(x))}
+              <span class="mag__title mag-trip__title">${esc(nick(x.who))}<br>${x.city}</span>
+              <span class="mag-trip__km">${x.km}${NB}км от дома</span>
             </span>
           </button>
         </article>`;
       }
+      case "bday":
+        // белый сквиркл: фото внутри с полем 20 (радиус 56 − 20 = 36), имя и тёмная «подарить» справа
+        return `<article class="mag-block mag-bday" data-post data-id="bday">
+          <div class="mag-bday__card">
+            <span class="mag-bday__art" aria-hidden="true">
+              <span class="mag-bday__photo">${S.nophoto ? face(x.who, "mag-tile__face") : `<img class="mag-bday__cutout" src="${A}/people/cutout-${PEOPLE[x.who].n}.webp" alt="">`}</span>
+              <img class="mag-bday__gift" src="${A}/market/gift.webp" alt="">
+            </span>
+            <span class="mag-bday__text">
+              ${caps("день рождения")}
+              <h3 class="mag-bday__name">${esc(nick(x.who))}</h3>
+              ${cta("market", "подарить", "mag-act--bday")}
+            </span>
+          </div>
+        </article>`;
+      case "visit": {
+        // карточка-карта с чётким краем: хозяйка – пином «дома» (домик у кадра), гость стоит перед ней.
+        // пины в правой нижней трети, текст – стикер-текстом в левой верхней
+        const text = `${nickTag(x.who)} в гостях<br>у ${esc(gen(x.host))}`;
+        return `<article class="mag-block mag-visit" data-post data-id="visit">
+          <button class="mag-visit__card pressable" type="button" data-go="map" data-scene aria-label="${esc(strip(text))}">
+            <img class="mag-visit__tiles" src="${A}/map/map-hd.webp" alt="">
+            <span class="mag-visit__host">${pin(x.host, 52, { state: "home" })}</span>
+            <span class="mag-visit__guest">${pin(x.who, 52, { state: "staying", minutes: x.minutes })}</span>
+            <span class="mag-visit__text">${caps(capsTime(x))}<span class="mag__sticker-title mag-visit__title">${text}</span></span>
+          </button>
+        </article>`;
+      }
+      case "friends": {
+        // розовая карточка (роль «заявки»: дружба – принятая заявка). Два фото склеены в одну наклейку
+        // с общей белой обводкой, на стыке – галочка, как у кнопки «добавлен»
+        const [a, b] = x.who;
+        return `<article class="mag-block mag-friends" data-post data-id="friends">
+          <div class="mag-friends__card">
+            <span class="mag-friends__pair" aria-hidden="true">
+              <span class="mag-friends__photo mag-friends__photo--a">${face(a, "mag-tile__face")}</span>
+              <span class="mag-friends__photo mag-friends__photo--b">${face(b, "mag-tile__face")}</span>
+            </span>
+            <span class="mag-friends__check" aria-hidden="true"><i class="icon icon--check"></i></span>
+            ${caps(capsTime(x))}
+            <h3 class="mag-friends__title">${nickTag(a)} и ${nickTag(b)}<br>теперь друзья</h3>
+          </div>
+        </article>`;
+      }
+      case "gifthome": {
+        const { gift: gf, home: hm } = x;
+        const giftText = `${nickTag(gf.who)} ${g(gf.who, "подарил", "подарила")} ${esc(dat(gf.to))} ${gf.kind} «${gf.name}»`;
+        const homeText = `${esc(nick(hm.who))} ${g(hm.who, "вернулся", "вернулась")}`;
+        return `<section class="mag-pair mag-pair--gift" data-post>
+          <button class="mag-gift pressable" type="button" data-go="market" aria-label="${esc(`${strip(giftText)}, ${ago(gf.time)}`)}">
+            <span class="mag-gift__pile" aria-hidden="true">
+              <img class="mag-gift__box" src="${A}/market/gift.webp" alt="">
+              <img class="mag-gift__item" src="${A}/market-hub/clear/${gf.art}.webp" alt="">
+              <span class="mag-gift__face mag-gift__face--from">${face(gf.who, "mag-tile__face")}</span>
+              <span class="mag-gift__face mag-gift__face--to">${face(gf.to, "mag-tile__face")}</span>
+            </span>
+            <span class="mag-notes__title">${giftText} <span class="feed-time">${ago(gf.time)}</span></span>
+          </button>
+          <button class="mag-home pressable" type="button" data-go="map" aria-label="${esc(`${homeText}, не было ${hm.days} ${plural(hm.days, ["день", "дня", "дней"])}`)}">
+            <img class="mag-home__map" src="${A}/map/map-hd.webp" alt="">
+            <span class="mag-home__pin">${pin(hm.who, 52, { state: "home", minutes: hm.minutes })}</span>
+            <span class="mag__sticker-title mag-home__title">${homeText}</span>
+            <span class="mag-home__away">не было ${hm.days}${NB}${plural(hm.days, ["день", "дня", "дней"])}</span>
+          </button>
+        </section>`;
+      }
+      case "vip":
+        return `<article class="mag-block mag-vip" data-post data-id="vip">
+          ${caps(capsTime(x))}
+          <h3 class="mag__mid">${nickTag(x.who)} ${g(x.who, "купил", "купила")} blink vip</h3>
+          <button class="mag-vip__art pressable" type="button" data-go="vip" aria-label="${esc(`${nick(x.who)} ${g(x.who, "купил", "купила")} blink vip`)}">
+            <span class="mag-vip__photo">${face(x.who, "mag-tile__face")}</span>
+            <img class="mag-vip__star" src="${A}/market/vip-star.png" alt="">
+            <img class="mag-vip__logo" src="${A}/market-hub/item/vip-logo.png" alt="">
+          </button>
+        </article>`;
       case "old":
         return `<section class="mag-pair mag-pair--old" data-post aria-label="раньше">
           <button class="mag-photo mag-photo--speed pressable" type="button" data-go="map">
@@ -574,27 +687,27 @@
     { day: "вчера", date: "9.12", blocks: [
       { kind: "mosaic", big: { t: "ride", who: "natashka", speed: 96, time: "21:40" },
         small: [{ t: "photo", who: "sonya", photo: "neskuchny-path", time: "18:05" }, { t: "item", who: "lyova", art: "stickers/chihuahua", kind: "стикер", name: "чихуахуа", price: 5, time: "15:30" }] },
-      { kind: "rows", rows: [{ t: "hex", who: "lyova", count: 4, time: "16:10" }, { t: "meet", who: ["timur", "vasya"], time: "13:25" }] },
+      { kind: "rows", rows: [{ t: "hex", who: "lyova", count: 4, time: "16:10" }, { t: "meet", who: ["timur", "vasya"], time: "13:25" }, { t: "friends", who: ["natashka", "vasya"], time: "11:40" }] },
     ] },
     { day: "вторник", date: "8.12", blocks: [
       { kind: "cover-meet", who: ["sonya", "timur", "natashka", "lyova", "vasya"], time: "19:50" },
       { kind: "mosaic", flip: true, big: { t: "photo", who: "lyova", photo: "pioneer-pond", time: "17:20" },
-        small: [{ t: "style", who: "vasya", name: "майнкрафт", price: 3000, time: "14:00" }, { t: "item", who: "natashka", art: "gifts/crown", kind: "наклейка", name: "корона", price: 50, time: "11:45" }] },
+        small: [{ t: "style", who: "vasya", name: "майнкрафт", price: 3000, time: "14:00" }, { t: "gift", who: "natashka", to: "lyova", art: "gifts/chocolate", kind: "наклейку", name: "шоколад", time: "11:45" }] },
     ] },
     { day: "понедельник", date: "7.12", blocks: [
       { kind: "pair", end: false, a: { t: "ride", who: "timur", speed: 112, time: "22:15" }, b: { t: "photo", who: "natashka", photo: "garage", time: "18:30" } },
-      { kind: "rows", rows: [{ t: "tail", who: "timur", name: "лапки", price: 15, time: "12:05" }, { t: "guests", count: 5, time: "09:40" }] },
+      { kind: "rows", rows: [{ t: "tail", who: "timur", name: "лапки", price: 15, time: "12:05" }, { t: "vip", who: "timur", time: "10:30" }, { t: "guests", count: 5, time: "09:40" }] },
     ] },
     { day: "воскресенье", date: "6.12", blocks: [
       { kind: "trio", items: [{ who: "sonya", photo: "krymsky-sunset" }, { who: "lyova", photo: "pond-swans" }, { who: "vasya", photo: "embankment" }], time: "17:00" },
-      { kind: "rows", rows: [{ t: "meet", who: ["me", "sonya"], time: "15:10" }, { t: "hex", who: "natashka", count: 9, time: "11:20" }] },
+      { kind: "rows", rows: [{ t: "meet", who: ["me", "sonya"], time: "15:10" }, { t: "hex", who: "natashka", count: 9, time: "11:20" }, { t: "trip", who: "lyova", city: "в сочи", land: "sochi-fountain", time: "09:10" }] },
     ] },
     { day: "суббота", date: "5.12", blocks: [
       { kind: "cover-ride", who: "timur", speed: 96, time: "23:30" },
-      { kind: "pair", end: true, a: { t: "photo", who: "natashka", photo: "rink-night", time: "20:15" }, b: { t: "item", who: "sonya", art: "stickers/cat", kind: "стикер", name: "кот в капюшоне", price: 5, time: "13:40" } },
+      { kind: "pair", end: true, a: { t: "photo", who: "natashka", photo: "rink-night", time: "20:15" }, b: { t: "home", who: "sonya", days: 3, time: "13:40" } },
     ] },
     { day: "пятница", date: "4.12", blocks: [
-      { kind: "mosaic", big: { t: "photo", who: "sonya", photo: "fountain-day", time: "19:05" },
+      { kind: "mosaic", big: { t: "visit", who: "vasya", host: "sonya", time: "19:05" },
         small: [{ t: "item", who: "vasya", art: "tails/crystal", kind: "хвост", name: "кристалл", price: 6, time: "16:30" }, { t: "item", who: "lyova", art: "gifts/chocolate", kind: "наклейка", name: "шоколад", price: 3, time: "10:15" }] },
       { kind: "rows", rows: [{ t: "meet", who: ["lyova", "timur", "vasya"], time: "18:40" }] },
     ] },
@@ -617,6 +730,12 @@
       case "hex": return `${who(e.who)} ${g(e.who, "купил", "купила")} ${e.count} ${plural(e.count, ["гекс", "гекса", "гексов"])}`;
       case "meet": return e.who[0] === "me" ? `ты и ${who(e.who[1])} встретились` : `<span class="feed-nick">${names(e.who)}</span> встретились`;
       case "guests": return `${e.count} ${plural(e.count, ["человек", "человека", "человек"])} смотрели твой профиль`;
+      case "friends": return `<span class="feed-nick">${names(e.who)}</span> теперь друзья`;
+      case "vip": return `${who(e.who)} ${g(e.who, "купил", "купила")} blink vip`;
+      case "trip": return `${who(e.who)} ${e.city}`;
+      case "home": return `${who(e.who)} ${g(e.who, "вернулся", "вернулась")}`;
+      case "gift": return `${who(e.who)} ${g(e.who, "подарил", "подарила")} ${esc(dat(e.to))} ${e.kind} «${e.name}»`;
+      case "visit": return `${who(e.who)} в гостях у ${esc(gen(e.host))}`;
     }
     return "";
   }
@@ -625,6 +744,20 @@
   // плитка недели: фото, разгон, предмет, стиль карты
   function weekTile(e, size) {
     const label = esc(strip(`${pastPhrase(e)}, ${e.time}`));
+    if (e.t === "home")
+      return `<button class="mag-tile mag-tile--${size} mag-tile--map pressable" type="button" data-go="map" aria-label="${label}">
+        <img class="mag-tile__img" src="${A}/map/map-hd.webp" alt=""><span class="mag-tile__pin">${pin(e.who, 36, { state: "home" })}</span></button>`;
+    if (e.t === "visit")
+      return `<button class="mag-tile mag-tile--${size} mag-tile--map mag-tile--visit pressable" type="button" data-go="map" aria-label="${label}">
+        <img class="mag-tile__img" src="${A}/map/map-hd.webp" alt="">
+        <span class="mag-tile__host">${pin(e.host, 36, { state: "home" })}</span>
+        <span class="mag-tile__guest">${pin(e.who, 36, { state: "staying" })}</span>
+        ${size === "big" ? `<span class="mag__sticker-title mag-home__title">${pastPhrase(e)}</span>` : ""}</button>`;
+    if (e.t === "gift")
+      // подарок: плитка – фото получателя, подаренное наклеено в правом нижнем углу, даритель – в левом верхнем
+      return `<button class="mag-tile mag-tile--${size} mag-tile--gift pressable" type="button" data-go="market" aria-label="${label}">
+        ${S.nophoto ? `<span class="mag-tile__img feed__initial">${esc(nick(e.to)[0])}</span>` : `<img class="mag-tile__img" src="${photo(e.to)}" alt="">`}
+        <img class="mag-tile__sticker" src="${A}/market-hub/clear/${e.art}.webp" alt="">${corner(e.who)}</button>`;
     if (e.t === "photo")
       return `<button class="mag-tile mag-tile--${size} mag-tile--photo pressable" type="button" data-go="checkin" aria-label="${label}">
         <img class="mag-tile__img" src="${A}/gorky-park/photos/${e.photo}.webp" alt="">${corner(e.who)}
@@ -636,20 +769,23 @@
         ${size === "big" ? `<span class="mag-tile__text"><span class="mag-tile__title">${esc(nick(e.who))}</span></span>` : ""}</button>`;
     if (e.t === "style")
       return `<button class="mag-tile mag-tile--${size} mag-tile--style pressable" type="button" data-go="market" aria-label="${label}">
-        <img class="mag-tile__img" src="${A}/map-styles/minecraft-mid.webp" alt="">${corner(e.who)}${coinChip(e.price)}</button>`;
+        <img class="mag-tile__img" src="${A}/map-styles/minecraft-mid.webp" alt=""><span class="mag-tile__pin">${pin(e.who, 36, { state: "staying" })}</span>${coinChip(e.price)}</button>`;
     return `<button class="mag-tile mag-tile--${size} mag-tile--item pressable" type="button" data-go="market" aria-label="${label}">
+        <span class="feed-spot feed-spot--market" aria-hidden="true"></span>
         <img class="mag-tile__art" src="${A}/market-hub/clear/${e.art}.webp" alt="">${corner(e.who)}${coinChip(e.price)}</button>`;
   }
 
   function weekRow(e) {
-    const lead = e.t === "meet"
+    const lead = e.t === "meet" || e.t === "friends"
       ? `<span class="mag-row__faces">${e.who.slice(0, 2).map((id) => id === "me" ? `<img class="mag-row__face" src="${A}/people/me-cutout.webp" alt="">` : face(id, "mag-row__face")).join("")}</span>`
       : e.t === "guests" ? `<img class="mag-row__sticker" src="${A}/stickers/eyes.webp" alt="">`
       : `<span class="avatar mag-row__avatar">${face(e.who, "avatar__img")}</span>`;
     const thumb = e.t === "hex" ? `<span class="mag-row__thumb mag-row__thumb--hex"><img src="${A}/map/map-hd.webp" alt=""><img class="mag-row__area" src="${A}/hex/area.webp" alt=""></span>`
       : e.t === "tail" ? `<span class="mag-row__thumb mag-row__thumb--item"><img src="${A}/market-hub/clear/tails/paws.webp" alt=""></span>`
+      : e.t === "trip" ? `<span class="mag-row__thumb mag-row__thumb--land"><img src="${A}/landmarks/${e.land}.webp" alt=""></span>`
+      : e.t === "vip" ? `<img class="mag-row__chip" src="${A}/market-hub/chips/vip.png" alt="">`
       : "";
-    const go = e.t === "tail" ? "market" : e.t === "guests" ? "vip" : "map";
+    const go = e.t === "tail" ? "market" : e.t === "guests" || e.t === "vip" ? "vip" : "map";
     return `<button class="mag-row pressable" type="button" data-go="${go}" aria-label="${esc(strip(`${pastPhrase(e)}, ${e.time}`))}">
       ${lead}<span class="mag-row__text">${pastPhrase(e)} <span class="feed-time">${e.time}</span></span>${thumb}</button>`;
   }
@@ -668,10 +804,10 @@
       case "rows":
         return `<section class="mag-block mag-rows" data-post>${b.rows.map(weekRow).join("")}</section>`;
       case "cover-meet": {
-        const sizes = b.who.length >= 5 ? [36, 36, 36, 20, 20] : b.who.map(() => 36);
-        const dx = b.who.length >= 5 ? [-44, 0, 44, -78, 78] : b.who.map((_, i) => (i - (b.who.length - 1) / 2) * 44);
-        const dy = b.who.length >= 5 ? [0, -4, 0, 10, 10] : b.who.map(() => 0);
-        const pins = b.who.map((id, i) => `<span class="mag-meet__pin" style="--dx:${dx[i]}px;--dy:${dy[i]}px;--r:0deg;--i:${i}">${pin(id, sizes[i])}</span>`).join("");
+        // россыпь: все пины 36, слева кучка из трёх, справа двое, между ними пусто (решение ui-designer, раунд 10)
+        const SCATTER = [[-115, 4, -5], [-61, -42, 3], [-19, 32, -2], [67, -22, 6], [121, 26, -4]];
+        const at = b.who.length >= 3 ? SCATTER : b.who.map((_, i) => [(i - (b.who.length - 1) / 2) * 44, 0, 0]);
+        const pins = b.who.map((id, i) => `<span class="mag-meet__pin" style="--dx:${at[i][0]}px;--dy:${at[i][1]}px;--r:${at[i][2]}deg;--i:${i}">${pin(id, 36)}</span>`).join("");
         const who = b.who.length === 2 ? names(b.who) : `${b.who.length} ${plural(b.who.length, ["друг", "друга", "друзей"])}`;
         return `<article class="mag mag-cover mag-cover--meet" data-post>
           <button class="mag__scene pressable" type="button" data-go="map" aria-label="${esc(`${who} встретились, ${b.time}`)}">
@@ -696,7 +832,8 @@
     : html.replace(/class="/, 'class="mag--unread ');
 
   // порядок Б: чередование форм – сквиркл, пара, текст, сквиркл-сцена, картинка, карта, карточка, белый сквиркл
-  const ORDER_B = ["meet-live", "request", "requests", "checkin", "chat", "speed", "buy", "meet", "hex", "hexes", "guests", "old"];
+  // раунд 9: город, день рождения, в гостях, дружба, пара «подарок + вернулся», vip – каждое своей формы
+  const ORDER_B = ["meet-live", "request", "requests", "trip", "checkin", "bday", "speed", "chat", "visit", "buy", "friends", "meet", "gifthome", "vip", "hex", "hexes", "guests", "old"];
 
   const tilesBlock = () => `<section class="feed-tiles" aria-label="добавить с помощью">
       <h3 class="caps-label feed__tiles-title">добавить с помощью</h3>
@@ -991,6 +1128,7 @@
   render();
   if (SOLO) {
     $("#app").classList.add("app--solo");
+    document.querySelector(".stage")?.classList.add("stage--solo");   // пульт прячем, сбоку – виды карточек
     $("#back").hidden = true;
     open();
   } else if (Q.get("state") && Q.get("state") !== "map") open();

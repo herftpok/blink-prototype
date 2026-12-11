@@ -47,6 +47,56 @@
   padding-top: var(--space-8);
 }
 
+/* ?solo=1: пульта нет, сбоку – виды карточек и данные с бэка; высота – по телефону, прокрутка своя */
+.spec { display: none; }
+
+.stage--solo .panel { display: none; }
+
+.stage--solo .spec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 360px;
+  max-height: 860px;                     /* высота телефона на стенде */
+  padding: var(--space-8) var(--space-8) var(--space-24) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.spec__head { font: var(--type-section-title); }
+
+.spec__lead {
+  margin-top: calc(-1 * var(--space-12));
+  font: var(--type-distance);
+  color: var(--color-text-muted);
+}
+
+.spec__card {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-chip-border);
+  border-radius: var(--radius-20);
+  background: var(--color-chip-fill);
+}
+
+.spec__title { font: var(--type-friend-name); color: var(--color-text); }
+
+.spec__example {
+  margin-top: var(--space-2);
+  font: var(--type-distance);
+  color: var(--color-pink);
+}
+
+.spec__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding-left: var(--space-16);
+  font: var(--type-distance);
+  color: var(--color-text-secondary);
+  list-style: disc;
+}
+
 .panel__group {
   display: flex;
   flex-direction: column;
@@ -95,7 +145,8 @@
   .stage { display: block; padding: 0; }
   .stage__body { display: block; }
   .stage__head,
-  .panel { display: none; }
+  .panel,
+  .stage--solo .spec { display: none; }   /* на телефоне – только лента */
 }
 
 /* ── Вход на карте ───────────────────────────────────────────────────── */
@@ -1666,7 +1717,7 @@
    со сплошной заливкой или сценой, асимметричные пары и стопки. Градиентов нет */
 
 .feed--mag .feed__list > * + * {
-  margin-top: var(--space-32);
+  margin-top: calc(var(--space-32) + var(--space-16));   /* 48: зазор между событиями больше любого зазора внутри (близость) */
 }
 
 .mag,
@@ -1736,6 +1787,39 @@
 
 .mag-block > .feed-want,
 .mag-buy > .feed-want { margin-top: var(--space-14); }
+
+/* кнопка-действие внутри блока: 40 pt, r12 – как «добавить» в карточках (--radius-12: кнопки 40), кегль CTA */
+.mag-act {
+  --press-scale: var(--press-scale-button);
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-12);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mag-act:active { background: var(--color-button-pressed); }
+
+.mag-act--under { margin-top: var(--space-16); }
+
+/* в углу карты гекса, на одной линии со счётчиками: отступ 8 от края карточки r20 → 20 − 8 = 12 (правило 21) */
+.mag-act--corner {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+
+/* в карточке гостей – последней строкой текста по центру */
+.mag-act--in { align-self: center; margin-top: var(--space-8); }
 
 /* автор «прилип» к левому верхнему углу блока и выходит за край */
 .mag__corner {
@@ -1820,7 +1904,7 @@
   height: 420px;
 }
 
-.mag--meet { height: 360px; }
+.mag--meet { height: 280px; }                /* меньше разгона: встреча – тише событие (раунд 9) */
 
 .mag__scene {
   --press-scale: 0.99;
@@ -1855,7 +1939,7 @@
 .mag-meet__spot {
   position: absolute;
   left: 50%;
-  top: 66%;
+  top: 72%;
   width: 0;
   height: 0;
 }
@@ -1941,7 +2025,6 @@
 
 .mag-hex__buy { margin-top: var(--space-12); }
 
-.feed--mag .feed__list > .mag-hex + * { margin-top: calc(var(--space-32) + var(--space-16)); }   /* после кнопки «купить гексы» блоку нужен воздух */
 
 .mag__over {
   position: relative;
@@ -1955,6 +2038,8 @@
 
 
 .mag--meet .mag__caps { color: var(--color-text-on-light); opacity: 0.7; }
+.mag--meet .mag__over { padding-top: var(--space-20); }
+.mag--meet .mag__sticker-title { font-size: 26px; line-height: 30px; }
 
 /* заголовок на карте – стикер-текст, как «7 гексов» на гексе */
 .mag__sticker-title {
@@ -2051,7 +2136,9 @@
   pointer-events: none;
 }
 
-.mw-rider__follower { animation: none; }   /* market-week качает фигурку отдельно от пина – здесь она прикреплена */
+.mw-rider__follower { animation: none; }
+/* кристалл из ролика упаковки стоит «вверх»: поворот на 90° против часовой – край уходит под кадр пина (раунд 9) */
+.mag-buy .mw-rider__follower { left: -76px; top: -62px; transform: rotate(-90deg); }   /* market-week качает фигурку отдельно от пина – здесь она прикреплена */
 
 @keyframes mag-bob {
   from { transform: translateY(-3px); }
@@ -2267,6 +2354,7 @@
   background: var(--color-surface);
   text-align: left;
 }
+
 
 .mag-tile--big { height: 250px; }
 .mag-tile--small { height: 119px; border-radius: var(--radius-24); }
@@ -2492,7 +2580,7 @@
 .mag-row__thumb--item img { object-fit: contain; padding: var(--space-4); }
 
 /* обложка – средняя форма разгона и встречи: 358 × 220 */
-.mag-cover { min-height: 220px; }
+.mag-cover { min-height: 240px; }               /* россыпь из пяти пинов не упирается головами в заголовок */
 
 .mag-cover--meet .mag__scene { background: var(--color-surface-raised); }
 .mag-cover--meet .mag__caps { color: var(--color-text-on-light); opacity: 0.7; }
@@ -2756,3 +2844,468 @@
 /* ?solo=1 – ссылка для показа: лента открыта сразу, карты под ней нет */
 .app--solo #screen-map { visibility: hidden; }
 .app--solo .screen--push { transition: none; }
+
+
+/* ── Журнал: события раунда 9 ─────────────────────────────────────
+   город, день рождения, в гостях, дружба, пара «подарок + вернулся», blink vip – каждое своей формы.
+   Координаты сцен – из решения ui-designer, в системе сцены 358 × 168 (город) и 390 × 240 (в гостях) */
+
+/* Раунд 10: событие – одна карточка-сквиркл на всю колонку с текстом внутри (рефы пользователя):
+   подпись не может оказаться ближе к соседу, цвет даёт суша карты, розовый, белый или сама карта.
+   Герой – в точке третей (x 119 / 239 из 358), текст – в противоположном углу */
+.mag-trip__card,
+.mag-visit__card,
+.mag-friends__card,
+.mag-bday__card {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  text-align: left;
+}
+
+/* другой город: суша карты, 3D-достопримечательность справа, пин у подножия, текст слева сверху */
+.mag-trip__card { height: 304px; background: var(--color-bg) url("../../assets/gradients/11.webp") center / cover no-repeat; }   /* gradients/11: пламя снизу слева под башней */
+
+.mag-trip__text {
+  position: absolute;
+  left: var(--space-24);
+  top: var(--space-24);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 200px;
+}
+
+.mag-trip__card .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-trip__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-trip__title {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text);
+  text-align: left;
+}
+
+/* «720 км от дома» – тёмная пилюля 28, как плашка «не было 2 дня», только инверсная */
+.mag-trip__km {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin-top: var(--space-12);
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  white-space: nowrap;
+}
+
+/* башня высотой 228, низ на 20 от низа карточки, центр в правой трети (x 258 из 358) */
+.mag-trip__land {
+  position: absolute;
+  left: 72%;
+  bottom: var(--space-20);
+  height: 228px;
+  width: auto;
+  max-width: none;
+  filter: var(--shadow-sticker-on-map);
+  transform: translateX(-50%);
+}
+
+.mag-trip__pin { position: absolute; left: 49%; bottom: 16px; z-index: 1; width: 0; height: 0; }   /* якорь (176, 288) */
+.mag-trip__pin .pin { left: 0; top: 0; }
+
+.feed--motion .is-in .mag-trip__land { animation: mag-rise 0.7s var(--ease-emphasized) both; }
+.feed--motion .is-in .mag-trip__pin .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) 0.3s both; }
+
+@keyframes mag-rise {
+  from { opacity: 0; transform: translateX(-50%) translateY(24px); }
+}
+
+/* день рождения: белый сквиркл 168, фото внутри с полем 20 (радиус 56 − 20 = 36) */
+.mag-bday__card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: var(--space-20);
+  height: 168px;
+  padding: 0 var(--space-20);
+  overflow: visible;
+  background: var(--color-bg) url("../../assets/gradients/16.webp") center / cover no-repeat;   /* gradients/16 */
+  color: var(--color-text);
+}
+
+.mag-bday__art { position: relative; display: block; width: 120px; height: 120px; }
+
+.mag-bday__photo {
+  display: block;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: calc(var(--mag-radius) - var(--space-20));
+  background: var(--color-text);         /* вырезка на белом сквиркле: её светлый край не виден */
+}
+
+.mag-bday__cutout { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+
+.mag-bday__gift {
+  position: absolute;
+  right: -22px;
+  bottom: -14px;
+  width: 72px;
+  height: 72px;
+  transform: rotate(8deg);
+}
+
+.mag-bday__text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mag-bday__text .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-bday__text .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-bday__name {
+  max-width: 100%;
+  margin: var(--space-6) 0 0;
+  overflow: hidden;
+  font: var(--type-season-title);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+}
+
+.mag-act--bday { margin-top: var(--space-12); }
+
+/* тёмная кнопка на белой карточке */
+.mag-act--dark { background: var(--color-bg); color: var(--color-text); }
+.mag-act--dark:active { background: var(--color-surface-raised); }
+
+.feed--motion .is-in .mag-bday__gift { animation: feed-land 0.5s var(--ease-emphasized) 0.2s both; }
+
+/* в гостях: карта с чётким краем, хозяйка – пином «дома», гость стоит перед ней; текст слева сверху */
+.mag-visit__card { height: 240px; background: var(--color-map-land); }
+
+.mag-visit__tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 20% 85%;              /* жилые кварталы без подписей в левом верхнем углу под текстом */
+}
+
+.mag-visit__host,
+.mag-visit__guest { position: absolute; width: 0; height: 0; }
+.mag-visit__host { left: 62%; top: 70.8%; }      /* якорь (222, 170) */
+.mag-visit__guest { left: 74.3%; top: 79.2%; }   /* (266, 190): кадры перекрываются на ~8 */
+.mag-visit__host .pin,
+.mag-visit__guest .pin { left: 0; top: 0; }
+
+.mag-visit__text {
+  position: absolute;
+  left: var(--space-24);
+  top: var(--space-24);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mag-visit__card .mag__caps { margin: 0; color: var(--color-text-on-light); opacity: 0.7; }
+.mag-visit__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+.mag-visit__title { margin-top: var(--space-4); font-size: 26px; line-height: 30px; }
+.mag-visit__title .feed-nick { font: inherit; color: inherit; }
+
+.feed--motion .is-in .mag-visit__tiles { animation: mag-land 0.9s var(--ease-emphasized) both; }
+.feed--motion .is-in .mag-visit__guest .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) 0.5s both; }
+
+/* дружба: розовая карточка, два фото – одна наклейка с общей белой обводкой справа сверху, галочка на стыке,
+   текст слева снизу */
+.mag-friends__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: 280px;
+  padding: 0 var(--space-24) var(--space-24);
+  background: var(--color-bg) url("../../assets/gradients/92.webp") center / cover no-repeat;   /* gradients/92 */
+}
+
+.mag-friends__pair {
+  position: absolute;
+  inset: 0;
+  filter: var(--outline-sticker);
+}
+
+.mag-friends__photo {
+  position: absolute;
+  top: var(--space-24);
+  width: 124px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: var(--radius-squircle);
+  background: var(--color-surface-raised);
+}
+
+.mag-friends__photo--a { right: 114px; transform: rotate(-6deg); }
+.mag-friends__photo--b { right: 28px; top: 40px; transform: rotate(5deg); }
+
+.mag-friends__check {
+  position: absolute;
+  right: 114px;
+  top: 138px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-12);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+}
+
+.mag-friends__card .mag__caps { position: relative; margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-friends__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-friends__title {
+  position: relative;
+  margin: var(--space-8) 0 0;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  color: var(--color-text);
+}
+
+.mag-friends__title .feed-nick { font: inherit; color: inherit; }
+
+.feed--motion .is-in .mag-friends__photo--b { animation: mag-meet-in 0.6s var(--ease-spring) both; }
+.feed--motion .is-in .mag-friends__check { animation: feed-pop-in 0.45s var(--ease-spring) 0.4s both; }
+
+@keyframes mag-meet-in {
+  from { opacity: 0; transform: translateX(40px) rotate(14deg); }
+}
+
+/* пара «подарок + вернулся» */
+.mag-gift {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.mag-gift__pile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 196px;
+}
+
+.mag-gift__box {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120px;
+  height: 120px;
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.mag-gift__item {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  transform: translateX(-50%) rotate(6deg);
+}
+
+.feed--motion .is-in .mag-gift__item { animation: mag-gift-float 3.2s ease-in-out infinite alternate; }
+
+@keyframes mag-gift-float {
+  from { transform: translateX(-50%) translateY(0) rotate(4deg); }
+  to   { transform: translateX(-50%) translateY(-6px) rotate(8deg); }
+}
+
+.mag-gift__face {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+}
+
+.mag-gift__face--from { left: 4px; top: 12px; transform: rotate(-6deg); }
+.mag-gift__face--to { right: 4px; bottom: 8px; transform: rotate(5deg); }
+
+.mag-home {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  height: 250px;
+  overflow: hidden;
+  border-radius: var(--space-28);
+  background: var(--color-surface-raised);
+  text-align: left;
+}
+
+.mag-home__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 30%;
+}
+
+.mag-home__pin { position: absolute; left: 50%; top: 66%; width: 0; height: 0; }
+.mag-home__pin .pin { left: 0; top: 0; }
+
+.mag-home__title {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  top: var(--space-12);
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* «не было 2 дня» – белая пилюля, как таймер гекса (.hex-card__timer) */
+.mag-home__away {
+  position: absolute;
+  left: var(--space-12);
+  bottom: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  white-space: nowrap;
+}
+
+/* blink vip: фото друга, живая звезда на углу, логотип на нижнем крае */
+.mag-vip__art {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 220px;
+  height: 200px;
+  margin-top: var(--space-16);
+}
+
+.mag-vip__photo {
+  position: absolute;
+  left: 50%;
+  top: var(--space-24);
+  width: 128px;
+  height: 128px;
+  overflow: hidden;
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.mag-vip__star {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 88px;
+  height: 88px;
+  transform: rotate(8deg);
+}
+
+.mag-vip__logo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 98px;
+  height: 49px;
+  object-fit: contain;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.feed--motion .is-in .mag-vip__star { animation: feed-land 0.5s var(--ease-emphasized) 0.2s both; }
+
+/* неделя: плитка-карта с пином, в гостях, подарок; чип vip в строке */
+.mag-tile--map .mag-tile__img { object-position: 64% 40%; }
+
+.mag-tile__pin { position: absolute; left: 50%; top: 68%; width: 0; height: 0; }
+.mag-tile__pin .pin { left: 0; top: 0; }
+
+.mag-tile__host,
+.mag-tile__guest { position: absolute; width: 0; height: 0; }
+.mag-tile__host { left: 60%; top: 71%; }         /* большая 233 × 250: хозяйка (140, 178), гость (170, 192) */
+.mag-tile__guest { left: 73%; top: 77%; }
+.mag-tile--small .mag-tile__host { left: 42%; top: 62%; }
+.mag-tile--small .mag-tile__guest { left: 62%; top: 74%; }
+.mag-tile__host .pin,
+.mag-tile__guest .pin { left: 0; top: 0; }
+
+/* малая плитка покупки: диагональ «кто → что → сколько» – аватар 30 слева сверху, предмет 88 в центре
+   на пятне маркета, цена справа снизу; поле 8, радиус аватара 24 − 8 = 16 */
+.mag-tile--item { isolation: isolate; }
+.mag-tile--item .feed-spot--market { inset: 18%; }
+.mag-tile--small.mag-tile--item .mag-tile__art { left: 56%; top: 46%; width: 88px; height: 88px; }
+.mag-tile--small .mag-tile__author { left: 8px; top: 8px; width: 30px; height: 30px; border-radius: calc(var(--radius-24) - 8px); }
+.mag-tile--small .mag-tile__price {
+  left: auto;
+  right: 8px;
+  bottom: 8px;
+  height: 24px;
+  padding: 0 var(--space-8) 0 var(--space-4);
+  border-radius: var(--radius-12);
+  transform: none;
+}
+.mag-tile--small .mag-tile__price img { width: 14px; height: 14px; }
+
+/* стиль карты: снимок во всю плитку, покупатель – пином, как стиль выглядит в продукте */
+.mag-tile--style .mag-tile__pin { top: 64%; }
+
+/* подарок: фото получателя во всю плитку, подаренное наклеено в правом нижнем углу */
+.mag-tile--gift .mag-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mag-tile__sticker {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: var(--outline-sticker);
+  transform: rotate(8deg);
+}
+
+/* строка недели «лёва в сочи»: достопримечательность на суше карты */
+.mag-row__thumb--land { background: var(--color-bg) url("../../assets/gradients/11.webp") center / cover no-repeat; }
+.mag-row__thumb--land img { object-fit: contain; padding: var(--space-4); }
+
+.mag-row__chip {
+  flex: none;
+  width: 57px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mag-trip__land,
+  .mag-trip__pin .pin,
+  .mag-bday__gift,
+  .mag-visit__tiles,
+  .mag-visit__guest .pin,
+  .mag-friends__photo--b,
+  .mag-friends__check,
+  .mag-gift__item,
+  .mag-vip__star {
+    animation: none;
+  }
+}
+
+/* на светлой карте подпись – стикер-текстом (чёрный с белой обводкой), белый текст на ней не читается */
+.mag-home__title .feed-nick { font: inherit; color: inherit; }
+
+/* фото получателя на белом фоне: белая рамка дарителя на нём не видна – рамка чёрная */
+.mag-tile--gift .mag-tile__author { border-color: var(--color-bg); }

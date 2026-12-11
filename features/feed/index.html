@@ -196,6 +196,83 @@
         </div>
       </div>
     </aside>
+    <!-- ?solo=1 (ссылка для показа): вместо пульта – виды карточек и данные для каждой -->
+    <aside class="spec" aria-label="виды карточек и данные с бэка">
+      <h2 class="spec__head">виды карточек</h2>
+      <p class="spec__lead">что нужно получить с бэка, чтобы показать каждую</p>
+        <section class="spec__card">
+          <h3 class="spec__title">общее для каждой карточки</h3>
+          <ul class="spec__list"><li>тип события и его id</li><li>когда случилось – для «5 мин назад» и раскладки по дням недели</li><li>новое или уже просмотрено – новое подсвечивается розовым и идёт первым</li><li>у каждого человека: id, имя, пол (для «купил / купила»), фото и вырезка, есть ли он в сети</li><li>имена в падежах для фраз «в гостях у наташки», «подарила тимуру» – или правило склонения</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">заявка в друзья</h3><p class="spec__example">поля хочет к тебе в друзья</p>
+          <ul class="spec__list"><li>кто отправил</li><li>живое фото, если есть (короткое видео без фона), иначе вырезка</li><li>статус заявки: ждёт или принята</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">разгон</h3><p class="spec__example">тимур 147 км/ч</p>
+          <ul class="spec__list"><li>кто ехал и максимальная скорость</li><li>трек поездки: точки маршрута со временем, чтобы проиграть движение на карте</li><li>была ли «погоня» – скорость выше порога</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">покупка в маркете</h3><p class="spec__example">соня купила хвост «кристалл»</p>
+          <ul class="spec__list"><li>кто купил</li><li>товар: id, тип (хвост, стикер, наклейка, стиль карты), название, цена</li><li>медиа товара: живая вырезка хвоста, картинка стикера или наклейки, снимок стиля карты</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">встреча</h3><p class="spec__example">лёва и соня вместе</p>
+          <ul class="spec__list"><li>участники – от двух до пяти и больше</li><li>точка встречи на карте</li><li>идёт ли встреча сейчас, начало и конец</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">чат школы</h3><p class="spec__example">12 новых сообщений</p>
+          <ul class="spec__list"><li>школа: номер или название</li><li>число новых сообщений</li><li>последние сообщения: автор и текст</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">гекс</h3><p class="spec__example">соня купила 7 гексов</p>
+          <ul class="spec__list"><li>кто купил и сколько гексов</li><li>область на карте</li><li>подпись автора, лайки, просмотры</li><li>когда кончается аренда</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">чекин и ответ на вопрос</h3><p class="spec__example">наташка в парке горького, тимур ответил на вопрос</p>
+          <ul class="spec__list"><li>чекин: кто, место, фото</li><li>ответ: кому задан вопрос, текст вопроса и ответа, твой ли это вопрос</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">гости профиля</h3><p class="spec__example">3 человека смотрели твой профиль</p>
+          <ul class="spec__list"><li>сколько людей заглядывало в профиль или тапало по пину</li><li>с blink vip – кто именно: id, имена, фото</li><li>есть ли у тебя blink vip</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">возможные друзья</h3>
+          <ul class="spec__list"><li>список людей: id, имя, фото</li><li>число общих друзей и несколько их лиц</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">друг в другом городе</h3><p class="spec__example">соня в казани</p>
+          <ul class="spec__list"><li>кто и в каком городе (название в форме «в казани»)</li><li>3D-достопримечательность этого города – id модели из каталога карты</li><li>расстояние от дома</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">вернулся домой</h3><p class="spec__example">лёва вернулся</p>
+          <ul class="spec__list"><li>кто</li><li>сколько дней его не было</li><li>сколько минут он уже дома</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">в гостях у друга</h3><p class="spec__example">тимур в гостях у наташки</p>
+          <ul class="spec__list"><li>гость и хозяин – оба твои друзья</li><li>сколько гость уже в зоне дома хозяина</li><li>дома ли сейчас хозяин</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">новая дружба</h3><p class="spec__example">лёва и соня теперь друзья</p>
+          <ul class="spec__list"><li>два человека – оба твои друзья</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">день рождения</h3><p class="spec__example">наташка</p>
+          <ul class="spec__list"><li>кто и что день рождения сегодня</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">подарок</h3><p class="spec__example">соня подарила тимуру наклейку «корона»</p>
+          <ul class="spec__list"><li>кто подарил и кому</li><li>что подарено: тип, название, картинка</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">blink vip</h3><p class="spec__example">вася купил blink vip</p>
+          <ul class="spec__list"><li>кто купил подписку</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">прошлые дни</h3><p class="spec__example">вчера, вторник, понедельник…</p>
+          <ul class="spec__list"><li>те же события, сгруппированные по дням за неделю</li><li>всё уже просмотрено – показываем плотной сеткой</li></ul>
+        </section>
+    </aside>
   </div>
 </div>
 
